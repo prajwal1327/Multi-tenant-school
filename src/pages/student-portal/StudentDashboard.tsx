@@ -189,8 +189,8 @@ export default function StudentDashboard() {
     queryKey: ['student-timetable-today-portal', profile?.id, currentAY?.id, todayDay],
     queryFn: async () => {
       if (!enrollment || !currentAY?.id || !schoolId) return []
-      const classId = (enrollment.classes as { name: string } | null) ? (enrollment as Record<string, unknown>).class_id : null
-      const sectionId = (enrollment.sections as { name: string } | null) ? (enrollment as Record<string, unknown>).section_id : null
+      const classId = (enrollment.classes as unknown as { name: string } | null) ? (enrollment as Record<string, unknown>).class_id : null
+      const sectionId = (enrollment.sections as unknown as { name: string } | null) ? (enrollment as Record<string, unknown>).section_id : null
       if (!classId || !sectionId) return []
       const { data, error } = await supabase
         .from('timetables')
@@ -230,9 +230,9 @@ export default function StudentDashboard() {
     enabled: !!schoolId,
   })
 
-  const className = (enrollment?.classes as { name: string } | null)?.name ?? '—'
-  const sectionName = (enrollment?.sections as { name: string } | null)?.name ?? '—'
-  const studentName = (enrollment?.students as { first_name: string; last_name: string } | null)
+  const className = (enrollment?.classes as unknown as { name: string } | null)?.name ?? '—'
+  const sectionName = (enrollment?.sections as unknown as { name: string } | null)?.name ?? '—'
+  const studentName = (enrollment?.students as unknown as { first_name: string; last_name: string } | null)
   const displayName = studentName
     ? `${studentName.first_name} ${studentName.last_name}`
     : profile?.full_name ?? 'Student'
@@ -293,7 +293,7 @@ export default function StudentDashboard() {
             ) : (
               <div className="space-y-1.5">
                 {recentMarks.slice(0, 3).map((m, i) => {
-                  const es = m.exam_subjects as { max_marks: number; subjects: { name: string } | null; exams: { name: string } | null } | null
+                  const es = m.exam_subjects as unknown as { max_marks: number; subjects: { name: string } | null; exams: { name: string } | null } | null
                   const pct = es?.max_marks ? Math.round(((m.marks ?? 0) / es.max_marks) * 100) : null
                   return (
                     <div key={i} className="flex items-center justify-between text-xs">
@@ -334,7 +334,7 @@ export default function StudentDashboard() {
                   {pendingFees.length} pending{pendingFees.length !== 1 ? 's' : ''}
                 </p>
                 {pendingFees.slice(0, 2).map((f, i) => {
-                  const fs = f.fee_structures as { name: string; due_date: string | null } | null
+                  const fs = f.fee_structures as unknown as { name: string; due_date: string | null } | null
                   return (
                     <div key={i} className="mt-1.5 flex items-center gap-1">
                       <AlertCircle className="h-3 w-3 text-red-400 shrink-0" />
@@ -364,7 +364,7 @@ export default function StudentDashboard() {
             ) : (
               <div className="space-y-1.5">
                 {todayClasses.slice(0, 4).map((c, i) => {
-                  const subj = (c as Record<string, unknown>).subjects as { name: string } | null
+                  const subj = (c as Record<string, unknown>).subjects as unknown as { name: string } | null
                   return (
                     <div key={i} className="flex items-center justify-between text-xs">
                       <span className="font-medium truncate">{subj?.name ?? '—'}</span>
@@ -398,7 +398,7 @@ export default function StudentDashboard() {
             ) : (
               <div className="space-y-2">
                 {todayClasses.map((c, i) => {
-                  const tc = c as {
+                  const tc = c as unknown as {
                     start_time: string
                     end_time: string
                     room: string | null

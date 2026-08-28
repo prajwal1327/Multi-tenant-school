@@ -467,9 +467,9 @@ function AdminSummaryView() {
       const counts = { PRESENT: 0, ABSENT: 0, LATE: 0, EXCUSED: 0 }
       const classMap: Record<string, typeof counts> = {};
       (data ?? []).forEach((r) => {
-        counts[r.status as AttendanceStatus]++
+        counts[r.status as unknown as AttendanceStatus]++
         if (!classMap[r.class_id]) classMap[r.class_id] = { PRESENT: 0, ABSENT: 0, LATE: 0, EXCUSED: 0 }
-        classMap[r.class_id][r.status as AttendanceStatus]++
+        classMap[r.class_id][r.status as unknown as AttendanceStatus]++
       })
       return { counts, classMap, total: (data ?? []).length }
     },

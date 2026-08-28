@@ -243,7 +243,7 @@ function StudentListReport({
       if (error) throw error
 
       return (data ?? []).filter((row) => {
-        const s = row.students as Record<string, unknown> | null
+        const s = row.students as unknown as Record<string, unknown> | null
         if (!s) return false
         if (filterStatus !== 'all' && s.status !== filterStatus) return false
         if (filterGender !== 'all' && s.gender !== filterGender) return false
@@ -254,14 +254,14 @@ function StudentListReport({
   })
 
   const tableData = students.map((row) => {
-    const s = row.students as Record<string, unknown> | null ?? {}
-    const parentArr = (s.parents as { parents: { father_name?: string; mother_name?: string; phone?: string } | null }[] | undefined) ?? []
+    const s = row.students as unknown as Record<string, unknown> | null ?? {}
+    const parentArr = (s.parents as unknown as { parents: { father_name?: string; mother_name?: string; phone?: string } | null }[] | undefined) ?? []
     const parent = parentArr[0]?.parents
     return {
       'Admission No': String(s.admission_number ?? ''),
       Name: `${s.first_name ?? ''} ${s.last_name ?? ''}`.trim(),
-      Class: (row.classes as { name: string } | null)?.name ?? '',
-      Section: (row.sections as { name: string } | null)?.name ?? '',
+      Class: (row.classes as unknown as { name: string } | null)?.name ?? '',
+      Section: (row.sections as unknown as { name: string } | null)?.name ?? '',
       Gender: String(s.gender ?? ''),
       DOB: s.date_of_birth ? format(new Date(s.date_of_birth as string), 'dd/MM/yyyy') : '',
       Parent: parent?.father_name ?? parent?.mother_name ?? '',
@@ -389,14 +389,14 @@ function ClassStrengthReport({
       const key = `${row.class_id}-${row.section_id}`
       if (!map[key]) {
         map[key] = {
-          class: (row.classes as { name: string } | null)?.name ?? '',
-          section: (row.sections as { name: string; capacity: number | null } | null)?.name ?? '',
+          class: (row.classes as unknown as { name: string } | null)?.name ?? '',
+          section: (row.sections as unknown as { name: string; capacity: number | null } | null)?.name ?? '',
           boys: 0,
           girls: 0,
-          capacity: (row.sections as { name: string; capacity: number | null } | null)?.capacity ?? 0,
+          capacity: (row.sections as unknown as { name: string; capacity: number | null } | null)?.capacity ?? 0,
         }
       }
-      const gender = (row.students as { gender: string | null } | null)?.gender
+      const gender = (row.students as unknown as { gender: string | null } | null)?.gender
       if (gender === 'MALE') map[key].boys++
       else if (gender === 'FEMALE') map[key].girls++
     }
@@ -554,7 +554,7 @@ function AttendanceReport({
     for (const row of attData) {
       const sid = row.student_id
       if (!map[sid]) {
-        const s = row.students as { first_name: string; last_name: string } | null
+        const s = row.students as unknown as { first_name: string; last_name: string } | null
         map[sid] = { name: s ? `${s.first_name} ${s.last_name}` : sid, present: 0, absent: 0, late: 0, excused: 0 }
       }
       if (row.status === 'PRESENT') map[sid].present++
@@ -679,8 +679,8 @@ function FeeCollectionReport({ schoolId }: { schoolId: string }) {
   const total = payments.reduce((s, p) => s + (p.amount ?? 0), 0)
 
   const tableData = payments.map((p) => {
-    const s = p.students as { first_name: string; last_name: string } | null
-    const fa = p.student_fee_assignments as { fee_structures: { name: string; classes: { name: string } | null } | null } | null
+    const s = p.students as unknown as { first_name: string; last_name: string } | null
+    const fa = p.student_fee_assignments as unknown as { fee_structures: { name: string; classes: { name: string } | null } | null } | null
     return {
       'Student Name': s ? `${s.first_name} ${s.last_name}` : '',
       'Class': fa?.fee_structures?.classes?.name ?? '',

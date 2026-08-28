@@ -119,9 +119,9 @@ function ChildCard({ studentId, schoolId, academicYearId }: ChildCardProps) {
 
   const totalPending = pendingFees.reduce((s, f) => s + (f.final_amount ?? 0), 0)
 
-  const student = enrollment?.students as { first_name: string; last_name: string; admission_number: string; photo_url: string | null } | null
-  const className = (enrollment?.classes as { name: string } | null)?.name
-  const sectionName = (enrollment?.sections as { name: string } | null)?.name
+  const student = enrollment?.students as unknown as { first_name: string; last_name: string; admission_number: string; photo_url: string | null } | null
+  const className = (enrollment?.classes as unknown as { name: string } | null)?.name
+  const sectionName = (enrollment?.sections as unknown as { name: string } | null)?.name
 
   if (!enrollment || !student) return null
 
@@ -168,7 +168,7 @@ function ChildCard({ studentId, schoolId, academicYearId }: ChildCardProps) {
             ) : (
               <div className="space-y-1">
                 {marks.slice(0, 3).map((m, i) => {
-                  const es = m.exam_subjects as { max_marks: number; subjects: { name: string } | null } | null
+                  const es = m.exam_subjects as unknown as { max_marks: number; subjects: { name: string } | null } | null
                   const pct = es?.max_marks ? Math.round(((m.marks ?? 0) / es.max_marks) * 100) : null
                   return (
                     <div key={i} className="flex justify-between text-xs">

@@ -64,7 +64,7 @@ function AttendanceCalendar({ studentId, schoolId }: { studentId: string; school
 
   const calMap: Record<string, AttendanceStatus> = {}
   for (const r of calendar) {
-    calMap[r.attendance_date] = r.status as AttendanceStatus
+    calMap[r.attendance_date] = r.status as unknown as AttendanceStatus
   }
 
   const daysInMonth = new Date(year, month, 0).getDate()
@@ -308,7 +308,7 @@ export default function StudentDetailPage() {
               ) : (
                 <div className="space-y-4">
                   {parents.map((sp, i) => {
-                    const p = sp.parents as Record<string, string | null> | null
+                    const p = sp.parents as unknown as Record<string, string | null> | null
                     if (!p) return null
                     return (
                       <div key={i} className="rounded-md border p-4 space-y-2">
@@ -356,9 +356,9 @@ export default function StudentDetailPage() {
                   </TableHeader>
                   <TableBody>
                     {history.map((e) => {
-                      const ay = e.academic_years as {name:string; is_current:boolean} | null
-                      const cls = e.classes as {name:string} | null
-                      const sec = e.sections as {name:string} | null
+                      const ay = e.academic_years as unknown as {name:string; is_current:boolean} | null
+                      const cls = e.classes as unknown as {name:string} | null
+                      const sec = e.sections as unknown as {name:string} | null
                       return (
                         <TableRow key={e.id}>
                           <TableCell>
@@ -410,8 +410,8 @@ export default function StudentDetailPage() {
                   </TableHeader>
                   <TableBody>
                     {marks.map((m, i) => {
-                      const es = m.exam_subjects as { max_marks: number; subjects: { name: string } | null } | null
-                      const ex = m.exams as { name: string } | null
+                      const es = m.exam_subjects as unknown as { max_marks: number; subjects: { name: string } | null } | null
+                      const ex = m.exams as unknown as { name: string } | null
                       return (
                         <TableRow key={i}>
                           <TableCell className="font-medium">{ex?.name ?? '—'}</TableCell>
@@ -458,7 +458,7 @@ export default function StudentDetailPage() {
                     </TableHeader>
                     <TableBody>
                       {fees.map((f) => {
-                        const fs = f.fee_structures as { name: string; frequency: string } | null
+                        const fs = f.fee_structures as unknown as { name: string; frequency: string } | null
                         return (
                           <TableRow key={f.id}>
                             <TableCell className="font-medium">{fs?.name ?? '—'}</TableCell>

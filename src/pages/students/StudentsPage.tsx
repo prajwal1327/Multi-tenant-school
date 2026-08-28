@@ -497,7 +497,7 @@ export default function StudentsPage() {
     placeholderData: (prev) => prev,
   })
 
-  const rows = (studentsData?.data ?? []) as EnrollmentRow[]
+  const rows = (studentsData?.data ?? []) as unknown as EnrollmentRow[]
   const totalCount = studentsData?.count ?? 0
 
   const queryClient = useQueryClient()

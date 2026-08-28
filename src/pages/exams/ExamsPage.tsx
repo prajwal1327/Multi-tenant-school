@@ -465,8 +465,8 @@ export default function ExamsPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
                       <h3 className="font-semibold text-base">{exam.name}</h3>
-                      <Badge className={EXAM_TYPE_COLORS[exam.exam_type]}>
-                        {EXAM_TYPE_LABELS[exam.exam_type]}
+                      <Badge className={EXAM_TYPE_COLORS[exam.exam_type as ExamType]}>
+                        {EXAM_TYPE_LABELS[exam.exam_type as ExamType]}
                       </Badge>
                       <Badge variant={exam.status === 'ACTIVE' ? 'default' : 'secondary'}>
                         {exam.status}

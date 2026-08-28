@@ -287,7 +287,7 @@ export default function TeachersPage() {
     enabled: !!schoolId,
   })
 
-  const teachers = (teachersData?.data ?? []) as TeacherRow[]
+  const teachers = (teachersData?.data ?? []) as unknown as TeacherRow[]
 
   const deactivateMutation = useMutation({
     mutationFn: async (teacherId: string) => {

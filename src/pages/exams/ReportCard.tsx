@@ -166,11 +166,11 @@ function ReportCardContent({ studentId, examId, schoolId }: ReportCardProps) {
         </div>
         <div className="flex gap-2">
           <span className="text-gray-500 w-28 shrink-0">Class:</span>
-          <span className="font-semibold">{enrollment?.classes?.name ?? '—'}</span>
+          <span className="font-semibold">{(enrollment?.classes as unknown as { name: string } | null)?.name ?? '—'}</span>
         </div>
         <div className="flex gap-2">
           <span className="text-gray-500 w-28 shrink-0">Section:</span>
-          <span className="font-semibold">{enrollment?.sections?.name ?? '—'}</span>
+          <span className="font-semibold">{(enrollment?.sections as unknown as { name: string } | null)?.name ?? '—'}</span>
         </div>
         <div className="flex gap-2">
           <span className="text-gray-500 w-28 shrink-0">Roll Number:</span>

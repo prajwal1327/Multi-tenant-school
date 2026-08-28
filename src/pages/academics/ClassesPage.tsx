@@ -484,7 +484,7 @@ function SectionsTab({ schoolId, academicYearId }: { schoolId: string; academicY
           </TableHeader>
           <TableBody>
             {sections.map((sec) => {
-              const teacher = sec.profiles as { full_name: string } | null
+              const teacher = sec.profiles as unknown as { full_name: string } | null
               return (
                 <TableRow key={sec.id}>
                   <TableCell className="font-medium">{sec.name}</TableCell>

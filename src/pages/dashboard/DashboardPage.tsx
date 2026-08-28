@@ -132,7 +132,7 @@ function AdminDashboard({ schoolId, academicYearId }: { schoolId: string; academ
 
       const classCounts: Record<string, { name: string; students: number }> = {}
       for (const e of enrollments ?? []) {
-        const classData = e.classes as { name: string } | null
+        const classData = e.classes as unknown as { name: string } | null
         if (classData) {
           const key = e.class_id
           classCounts[key] = {
@@ -451,7 +451,7 @@ function TeacherDashboard({ schoolId, academicYearId }: { schoolId: string; acad
       <div className="grid gap-4 sm:grid-cols-3">
         <StatCard title="Assigned Classes" value={data?.assignedClasses.length ?? 0} icon={<BookOpen className="h-5 w-5" />} color="blue" />
         <StatCard title="Today's Periods" value={data?.todayTimetable.length ?? 0} icon={<Clock className="h-5 w-5" />} color="indigo" />
-        <StatCard title="Subjects" value={new Set(data?.assignedClasses.map((a) => (a.subjects as {name:string}|null)?.name)).size} icon={<GraduationCap className="h-5 w-5" />} color="purple" />
+        <StatCard title="Subjects" value={new Set(data?.assignedClasses.map((a) => (a.subjects as unknown as {name:string}|null)?.name)).size} icon={<GraduationCap className="h-5 w-5" />} color="purple" />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -463,9 +463,9 @@ function TeacherDashboard({ schoolId, academicYearId }: { schoolId: string; acad
             ) : (
               <div className="space-y-2">
                 {data?.todayTimetable.map((t) => {
-                  const cls = t.classes as {name:string}|null
-                  const sec = t.sections as {name:string}|null
-                  const sub = t.subjects as {name:string}|null
+                  const cls = t.classes as unknown as {name:string}|null
+                  const sec = t.sections as unknown as {name:string}|null
+                  const sub = t.subjects as unknown as {name:string}|null
                   return (
                     <div key={t.id} className="flex items-center justify-between rounded-md border p-3">
                       <div>
@@ -587,8 +587,8 @@ function StudentDashboard({ schoolId }: { schoolId: string }) {
             ) : (
               <div className="space-y-2">
                 {data?.marks.map((m, i) => {
-                  const es = m.exam_subjects as {max_marks:number; subjects:{name:string}}|null
-                  const ex = m.exams as {name:string}|null
+                  const es = m.exam_subjects as unknown as {max_marks:number; subjects:{name:string}}|null
+                  const ex = m.exams as unknown as {name:string}|null
                   return (
                     <div key={i} className="flex items-center justify-between text-sm">
                       <div>
@@ -652,7 +652,7 @@ function ParentDashboard({ schoolId }: { schoolId: string }) {
         .eq('parent_id', parent.id)
 
       const students = (studentParents ?? []).map((sp) => {
-        const s = sp.students as {id:string; first_name:string; last_name:string; admission_number:string}|null
+        const s = sp.students as unknown as {id:string; first_name:string; last_name:string; admission_number:string}|null
         return s
       }).filter(Boolean)
 

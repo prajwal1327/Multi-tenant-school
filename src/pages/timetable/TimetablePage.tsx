@@ -213,7 +213,7 @@ function PeriodDialog({
         .eq('status', 'ACTIVE')
         .order('id')
       if (error) throw error
-      return data as { id: string; designation: string | null; profiles: { full_name: string } | null }[]
+      return data as unknown as { id: string; designation: string | null; profiles: { full_name: string } | null }[]
     },
     enabled: open && !!schoolId,
   })
@@ -670,7 +670,7 @@ export default function TimetablePage() {
 
       const { data, error } = await q.order('day_of_week').order('start_time')
       if (error) throw error
-      return data as TimetableEntry[]
+      return data as unknown as TimetableEntry[]
     },
     enabled: !!schoolId && !!academicYearId && (isAdmin || isTeacher || (isStudent && !!enrollment)),
   })

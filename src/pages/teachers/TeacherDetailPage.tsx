@@ -73,7 +73,7 @@ export default function TeacherDetailPage() {
   const { data: enrollments = [], isLoading: studentsLoading } = useQuery({
     queryKey: ['teacher-students', id, schoolId, currentYear?.id],
     queryFn: async () => {
-      const assignmentRows = assignments as AssignmentRow[]
+      const assignmentRows = assignments as unknown as AssignmentRow[]
       if (!assignmentRows.length || !schoolId || !currentYear?.id) return []
 
       // Get unique class/section pairs
@@ -102,7 +102,7 @@ export default function TeacherDetailPage() {
         pairs.some((p) => p.class_id === (e as { class_id: string }).class_id && p.section_id === (e as { section_id: string }).section_id)
       )
     },
-    enabled: (assignments as AssignmentRow[]).length > 0 && !!schoolId && !!currentYear?.id,
+    enabled: (assignments as unknown as AssignmentRow[]).length > 0 && !!schoolId && !!currentYear?.id,
   })
 
   if (isLoading) {
@@ -126,12 +126,12 @@ export default function TeacherDetailPage() {
     )
   }
 
-  const profile = teacher.profiles as { full_name: string; email: string; phone: string | null; avatar_url: string | null } | null
+  const profile = teacher.profiles as unknown as { full_name: string; email: string; phone: string | null; avatar_url: string | null } | null
   const name = profile?.full_name ?? teacher.employee_id
 
   // Group timetable by day
   const timetableByDay: Partial<Record<DayOfWeek, TimetableRow[]>> = {}
-  for (const entry of (timetable as TimetableRow[])) {
+  for (const entry of (timetable as unknown as TimetableRow[])) {
     if (!timetableByDay[entry.day_of_week]) timetableByDay[entry.day_of_week] = []
     timetableByDay[entry.day_of_week]!.push(entry)
   }
@@ -204,7 +204,7 @@ export default function TeacherDetailPage() {
             <CardContent>
               {assignmentsLoading ? (
                 <Skeleton className="h-32 w-full" />
-              ) : (assignments as AssignmentRow[]).length === 0 ? (
+              ) : (assignments as unknown as AssignmentRow[]).length === 0 ? (
                 <p className="text-sm text-muted-foreground">No assignments for this academic year.</p>
               ) : (
                 <Table>
@@ -217,7 +217,7 @@ export default function TeacherDetailPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {(assignments as AssignmentRow[]).map((a) => (
+                    {(assignments as unknown as AssignmentRow[]).map((a) => (
                       <TableRow key={a.id}>
                         <TableCell className="font-medium">{a.classes?.name ?? '—'}</TableCell>
                         <TableCell>{a.sections?.name ?? '—'}</TableCell>
@@ -246,7 +246,7 @@ export default function TeacherDetailPage() {
             <CardContent>
               {timetableLoading ? (
                 <Skeleton className="h-48 w-full" />
-              ) : (timetable as TimetableRow[]).length === 0 ? (
+              ) : (timetable as unknown as TimetableRow[]).length === 0 ? (
                 <p className="text-sm text-muted-foreground">No timetable entries found.</p>
               ) : (
                 <div className="space-y-4">
@@ -300,10 +300,10 @@ export default function TeacherDetailPage() {
                   </TableHeader>
                   <TableBody>
                     {enrollments.slice(0, 100).map((e, i) => {
-                      const s = (e as { students: { id: string; admission_number: string; first_name: string; last_name: string; gender: string | null; photo_url: string | null } | null }).students
-                      const cls = (e as { classes: { name: string } | null }).classes
-                      const sec = (e as { sections: { name: string } | null }).sections
-                      const roll = (e as { roll_number: string | null }).roll_number
+                      const s = (e as unknown as { students: { id: string; admission_number: string; first_name: string; last_name: string; gender: string | null; photo_url: string | null } | null }).students
+                      const cls = (e as unknown as { classes: { name: string } | null }).classes
+                      const sec = (e as unknown as { sections: { name: string } | null }).sections
+                      const roll = (e as unknown as { roll_number: string | null }).roll_number
                       if (!s) return null
                       const name = `${s.first_name} ${s.last_name}`
                       return (
