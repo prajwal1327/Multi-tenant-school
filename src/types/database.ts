@@ -52,12 +52,52 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['schools']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          name: string
+          code: string
+          slug: string
+          logo_url?: string | null
+          address?: string | null
+          city?: string | null
+          state?: string | null
+          country: string
+          postal_code?: string | null
+          phone?: string | null
+          email?: string | null
+          website?: string | null
+          principal_name?: string | null
+          established_year?: number | null
+          board?: string | null
+          school_type?: string | null
+          status: SchoolStatus
+          settings: Json
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['schools']['Insert']>
+        Update: {
+          id?: string
+          name?: string
+          code?: string
+          slug?: string
+          logo_url?: string | null
+          address?: string | null
+          city?: string | null
+          state?: string | null
+          country?: string
+          postal_code?: string | null
+          phone?: string | null
+          email?: string | null
+          website?: string | null
+          principal_name?: string | null
+          established_year?: number | null
+          board?: string | null
+          school_type?: string | null
+          status?: SchoolStatus
+          settings?: Json
+          created_at?: string
+          updated_at?: string
+        }
       }
       school_domains: {
         Row: {
@@ -67,11 +107,20 @@ export interface Database {
           is_primary: boolean
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['school_domains']['Row'], 'id' | 'created_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          domain: string
+          is_primary: boolean
           created_at?: string
         }
-        Update: Partial<Database['public']['Tables']['school_domains']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          domain?: string
+          is_primary?: boolean
+          created_at?: string
+        }
       }
       profiles: {
         Row: {
@@ -86,11 +135,30 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['profiles']['Row'], 'created_at' | 'updated_at'> & {
+        Insert: {
+          id: string
+          school_id?: string | null
+          full_name: string
+          email: string
+          phone?: string | null
+          avatar_url?: string | null
+          role: UserRole
+          status: string
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['profiles']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string | null
+          full_name?: string
+          email?: string
+          phone?: string | null
+          avatar_url?: string | null
+          role?: UserRole
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
       }
       academic_years: {
         Row: {
@@ -104,12 +172,28 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['academic_years']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          name: string
+          start_date: string
+          end_date: string
+          is_current: boolean
+          status: string
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['academic_years']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          name?: string
+          start_date?: string
+          end_date?: string
+          is_current?: boolean
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
       }
       students: {
         Row: {
@@ -135,12 +219,52 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['students']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          admission_number: string
+          student_number?: string | null
+          first_name: string
+          middle_name?: string | null
+          last_name: string
+          date_of_birth?: string | null
+          gender?: Gender | null
+          blood_group?: BloodGroup | null
+          photo_url?: string | null
+          email?: string | null
+          phone?: string | null
+          address?: string | null
+          city?: string | null
+          state?: string | null
+          postal_code?: string | null
+          admission_date?: string | null
+          status: StudentStatus
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['students']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          admission_number?: string
+          student_number?: string | null
+          first_name?: string
+          middle_name?: string | null
+          last_name?: string
+          date_of_birth?: string | null
+          gender?: Gender | null
+          blood_group?: BloodGroup | null
+          photo_url?: string | null
+          email?: string | null
+          phone?: string | null
+          address?: string | null
+          city?: string | null
+          state?: string | null
+          postal_code?: string | null
+          admission_date?: string | null
+          status?: StudentStatus
+          created_at?: string
+          updated_at?: string
+        }
       }
       parents: {
         Row: {
@@ -158,12 +282,36 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['parents']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          user_id?: string | null
+          father_name?: string | null
+          mother_name?: string | null
+          guardian_name?: string | null
+          phone: string
+          alternate_phone?: string | null
+          email?: string | null
+          address?: string | null
+          occupation?: string | null
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['parents']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          user_id?: string | null
+          father_name?: string | null
+          mother_name?: string | null
+          guardian_name?: string | null
+          phone?: string
+          alternate_phone?: string | null
+          email?: string | null
+          address?: string | null
+          occupation?: string | null
+          created_at?: string
+          updated_at?: string
+        }
       }
       student_parents: {
         Row: {
@@ -172,8 +320,18 @@ export interface Database {
           relationship: string
           is_primary: boolean
         }
-        Insert: Database['public']['Tables']['student_parents']['Row']
-        Update: Partial<Database['public']['Tables']['student_parents']['Row']>
+        Insert: {
+          student_id: string
+          parent_id: string
+          relationship: string
+          is_primary: boolean
+        }
+        Update: {
+          student_id?: string
+          parent_id?: string
+          relationship?: string
+          is_primary?: boolean
+        }
       }
       teachers: {
         Row: {
@@ -189,12 +347,32 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['teachers']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          user_id?: string | null
+          employee_id: string
+          qualification?: string | null
+          department?: string | null
+          joining_date?: string | null
+          designation?: string | null
+          status: string
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['teachers']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          user_id?: string | null
+          employee_id?: string
+          qualification?: string | null
+          department?: string | null
+          joining_date?: string | null
+          designation?: string | null
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
       }
       classes: {
         Row: {
@@ -206,12 +384,24 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['classes']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          academic_year_id: string
+          name: string
+          display_order: number
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['classes']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          academic_year_id?: string
+          name?: string
+          display_order?: number
+          created_at?: string
+          updated_at?: string
+        }
       }
       sections: {
         Row: {
@@ -224,12 +414,26 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['sections']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          class_id: string
+          name: string
+          capacity?: number | null
+          class_teacher_id?: string | null
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['sections']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          class_id?: string
+          name?: string
+          capacity?: number | null
+          class_teacher_id?: string | null
+          created_at?: string
+          updated_at?: string
+        }
       }
       student_enrollments: {
         Row: {
@@ -245,12 +449,32 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['student_enrollments']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          academic_year_id: string
+          student_id: string
+          class_id: string
+          section_id: string
+          roll_number?: string | null
+          status: string
+          enrollment_date: string
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['student_enrollments']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          academic_year_id?: string
+          student_id?: string
+          class_id?: string
+          section_id?: string
+          roll_number?: string | null
+          status?: string
+          enrollment_date?: string
+          created_at?: string
+          updated_at?: string
+        }
       }
       subjects: {
         Row: {
@@ -263,12 +487,26 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['subjects']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          name: string
+          code: string
+          description?: string | null
+          subject_type: SubjectType
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['subjects']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          name?: string
+          code?: string
+          description?: string | null
+          subject_type?: SubjectType
+          created_at?: string
+          updated_at?: string
+        }
       }
       teacher_assignments: {
         Row: {
@@ -282,12 +520,28 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['teacher_assignments']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          academic_year_id: string
+          teacher_id: string
+          class_id: string
+          section_id: string
+          subject_id: string
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['teacher_assignments']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          academic_year_id?: string
+          teacher_id?: string
+          class_id?: string
+          section_id?: string
+          subject_id?: string
+          created_at?: string
+          updated_at?: string
+        }
       }
       exams: {
         Row: {
@@ -302,12 +556,30 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['exams']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          academic_year_id: string
+          name: string
+          exam_type: ExamType
+          start_date?: string | null
+          end_date?: string | null
+          status: string
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['exams']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          academic_year_id?: string
+          name?: string
+          exam_type?: ExamType
+          start_date?: string | null
+          end_date?: string | null
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
       }
       exam_subjects: {
         Row: {
@@ -322,12 +594,30 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['exam_subjects']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          exam_id: string
+          subject_id: string
+          class_id: string
+          max_marks: number
+          passing_marks: number
+          weightage?: number | null
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['exam_subjects']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          exam_id?: string
+          subject_id?: string
+          class_id?: string
+          max_marks?: number
+          passing_marks?: number
+          weightage?: number | null
+          created_at?: string
+          updated_at?: string
+        }
       }
       marks: {
         Row: {
@@ -343,12 +633,32 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['marks']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          exam_id: string
+          exam_subject_id: string
+          student_id: string
+          marks?: number | null
+          grade?: string | null
+          remarks?: string | null
+          entered_by?: string | null
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['marks']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          exam_id?: string
+          exam_subject_id?: string
+          student_id?: string
+          marks?: number | null
+          grade?: string | null
+          remarks?: string | null
+          entered_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
       }
       attendance: {
         Row: {
@@ -365,12 +675,34 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['attendance']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          academic_year_id: string
+          student_id: string
+          class_id: string
+          section_id: string
+          attendance_date: string
+          status: AttendanceStatus
+          marked_by?: string | null
+          remarks?: string | null
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['attendance']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          academic_year_id?: string
+          student_id?: string
+          class_id?: string
+          section_id?: string
+          attendance_date?: string
+          status?: AttendanceStatus
+          marked_by?: string | null
+          remarks?: string | null
+          created_at?: string
+          updated_at?: string
+        }
       }
       fee_structures: {
         Row: {
@@ -387,12 +719,34 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['fee_structures']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          academic_year_id: string
+          class_id?: string | null
+          name: string
+          amount: number
+          frequency: FeeFrequency
+          due_date?: string | null
+          description?: string | null
+          is_mandatory: boolean
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['fee_structures']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          academic_year_id?: string
+          class_id?: string | null
+          name?: string
+          amount?: number
+          frequency?: FeeFrequency
+          due_date?: string | null
+          description?: string | null
+          is_mandatory?: boolean
+          created_at?: string
+          updated_at?: string
+        }
       }
       student_fee_assignments: {
         Row: {
@@ -407,12 +761,30 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['student_fee_assignments']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          student_id: string
+          fee_structure_id: string
+          amount: number
+          discount: number
+          final_amount: number
+          status: FeeStatus
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['student_fee_assignments']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          student_id?: string
+          fee_structure_id?: string
+          amount?: number
+          discount?: number
+          final_amount?: number
+          status?: FeeStatus
+          created_at?: string
+          updated_at?: string
+        }
       }
       fee_payments: {
         Row: {
@@ -430,12 +802,36 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['fee_payments']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          student_id: string
+          fee_assignment_id?: string | null
+          receipt_number: string
+          amount: number
+          payment_date: string
+          payment_method: PaymentMethod
+          reference_number?: string | null
+          notes?: string | null
+          collected_by?: string | null
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['fee_payments']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          student_id?: string
+          fee_assignment_id?: string | null
+          receipt_number?: string
+          amount?: number
+          payment_date?: string
+          payment_method?: PaymentMethod
+          reference_number?: string | null
+          notes?: string | null
+          collected_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
       }
       admissions: {
         Row: {
@@ -457,12 +853,44 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['admissions']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          application_number: string
+          academic_year_id: string
+          applying_class_id?: string | null
+          student_name: string
+          date_of_birth?: string | null
+          gender?: Gender | null
+          parent_name: string
+          phone: string
+          email?: string | null
+          address?: string | null
+          status: AdmissionStatus
+          documents: Json
+          remarks?: string | null
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['admissions']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          application_number?: string
+          academic_year_id?: string
+          applying_class_id?: string | null
+          student_name?: string
+          date_of_birth?: string | null
+          gender?: Gender | null
+          parent_name?: string
+          phone?: string
+          email?: string | null
+          address?: string | null
+          status?: AdmissionStatus
+          documents?: Json
+          remarks?: string | null
+          created_at?: string
+          updated_at?: string
+        }
       }
       inventory_categories: {
         Row: {
@@ -472,11 +900,20 @@ export interface Database {
           description: string | null
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['inventory_categories']['Row'], 'id' | 'created_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          name: string
+          description?: string | null
           created_at?: string
         }
-        Update: Partial<Database['public']['Tables']['inventory_categories']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          name?: string
+          description?: string | null
+          created_at?: string
+        }
       }
       inventory_items: {
         Row: {
@@ -495,12 +932,38 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['inventory_items']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          category_id?: string | null
+          item_code: string
+          name: string
+          description?: string | null
+          quantity: number
+          available_quantity: number
+          unit: string
+          location?: string | null
+          minimum_stock: number
+          status: string
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['inventory_items']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          category_id?: string | null
+          item_code?: string
+          name?: string
+          description?: string | null
+          quantity?: number
+          available_quantity?: number
+          unit?: string
+          location?: string | null
+          minimum_stock?: number
+          status?: string
+          created_at?: string
+          updated_at?: string
+        }
       }
       inventory_transactions: {
         Row: {
@@ -517,11 +980,34 @@ export interface Database {
           created_by: string | null
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['inventory_transactions']['Row'], 'id' | 'created_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          item_id: string
+          transaction_type: InventoryTransactionType
+          quantity: number
+          issued_to?: string | null
+          returned_by?: string | null
+          reference?: string | null
+          remarks?: string | null
+          transaction_date: string
+          created_by?: string | null
           created_at?: string
         }
-        Update: Partial<Database['public']['Tables']['inventory_transactions']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          item_id?: string
+          transaction_type?: InventoryTransactionType
+          quantity?: number
+          issued_to?: string | null
+          returned_by?: string | null
+          reference?: string | null
+          remarks?: string | null
+          transaction_date?: string
+          created_by?: string | null
+          created_at?: string
+        }
       }
       announcements: {
         Row: {
@@ -537,12 +1023,32 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['announcements']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          title: string
+          content: string
+          audience: AnnouncementAudience
+          published: boolean
+          publish_date?: string | null
+          expiry_date?: string | null
+          created_by?: string | null
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['announcements']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          title?: string
+          content?: string
+          audience?: AnnouncementAudience
+          published?: boolean
+          publish_date?: string | null
+          expiry_date?: string | null
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
       }
       documents: {
         Row: {
@@ -556,11 +1062,28 @@ export interface Database {
           uploaded_by: string | null
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['documents']['Row'], 'id' | 'created_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          student_id?: string | null
+          document_type: string
+          file_name: string
+          file_path: string
+          file_size?: number | null
+          uploaded_by?: string | null
           created_at?: string
         }
-        Update: Partial<Database['public']['Tables']['documents']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          student_id?: string | null
+          document_type?: string
+          file_name?: string
+          file_path?: string
+          file_size?: number | null
+          uploaded_by?: string | null
+          created_at?: string
+        }
       }
       timetables: {
         Row: {
@@ -578,12 +1101,36 @@ export interface Database {
           created_at: string
           updated_at: string
         }
-        Insert: Omit<Database['public']['Tables']['timetables']['Row'], 'id' | 'created_at' | 'updated_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          academic_year_id: string
+          class_id: string
+          section_id: string
+          subject_id: string
+          teacher_id: string
+          day_of_week: DayOfWeek
+          start_time: string
+          end_time: string
+          room?: string | null
           created_at?: string
           updated_at?: string
         }
-        Update: Partial<Database['public']['Tables']['timetables']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          academic_year_id?: string
+          class_id?: string
+          section_id?: string
+          subject_id?: string
+          teacher_id?: string
+          day_of_week?: DayOfWeek
+          start_time?: string
+          end_time?: string
+          room?: string | null
+          created_at?: string
+          updated_at?: string
+        }
       }
       notifications: {
         Row: {
@@ -596,11 +1143,26 @@ export interface Database {
           is_read: boolean
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['notifications']['Row'], 'id' | 'created_at'> & {
+        Insert: {
           id?: string
+          school_id: string
+          user_id: string
+          title: string
+          message: string
+          type: string
+          is_read: boolean
           created_at?: string
         }
-        Update: Partial<Database['public']['Tables']['notifications']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string
+          user_id?: string
+          title?: string
+          message?: string
+          type?: string
+          is_read?: boolean
+          created_at?: string
+        }
       }
       audit_logs: {
         Row: {
@@ -616,11 +1178,32 @@ export interface Database {
           user_agent: string | null
           created_at: string
         }
-        Insert: Omit<Database['public']['Tables']['audit_logs']['Row'], 'id' | 'created_at'> & {
+        Insert: {
           id?: string
+          school_id?: string | null
+          user_id?: string | null
+          action: string
+          entity_type: string
+          entity_id?: string | null
+          old_values?: Json | null
+          new_values?: Json | null
+          ip_address?: string | null
+          user_agent?: string | null
           created_at?: string
         }
-        Update: Partial<Database['public']['Tables']['audit_logs']['Insert']>
+        Update: {
+          id?: string
+          school_id?: string | null
+          user_id?: string | null
+          action?: string
+          entity_type?: string
+          entity_id?: string | null
+          old_values?: Json | null
+          new_values?: Json | null
+          ip_address?: string | null
+          user_agent?: string | null
+          created_at?: string
+        }
       }
     }
     Views: {
