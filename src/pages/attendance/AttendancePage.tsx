@@ -417,7 +417,7 @@ function ViewAttendanceGrid() {
                     </td>
                     {dates.map((d) => {
                       const dateStr = format(d, 'yyyy-MM-dd')
-                      const status = isWeekend(d) ? 'WEEKEND' : (studentMap[dateStr] ?? 'NONE')
+                      const status: string = isWeekend(d) ? 'WEEKEND' : (studentMap[dateStr] ?? 'NONE')
                       return (
                         <td key={d.toISOString()} className="px-1 py-2 text-center">
                           <span className={cn('inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-medium', DAY_STATUS_COLORS[status as keyof typeof DAY_STATUS_COLORS])}>
