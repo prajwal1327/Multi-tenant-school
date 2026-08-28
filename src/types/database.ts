@@ -1210,6 +1210,17 @@ export interface Database {
       [_ in never]: never
     }
     Functions: {
+      create_audit_log: {
+        Args: {
+          p_school_id: string
+          p_action: string
+          p_entity_type: string
+          p_entity_id: string | null
+          p_old_values: string | null
+          p_new_values: string | null
+        }
+        Returns: void
+      }
       get_user_school_id: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -1223,7 +1234,13 @@ export interface Database {
         Returns: boolean
       }
     }
+    Views: {
+      [_ in never]: never
+    }
     Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
       [_ in never]: never
     }
   }
