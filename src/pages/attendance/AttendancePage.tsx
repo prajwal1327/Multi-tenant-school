@@ -421,7 +421,7 @@ function ViewAttendanceGrid() {
                       return (
                         <td key={d.toISOString()} className="px-1 py-2 text-center">
                           <span className={cn('inline-flex items-center justify-center w-7 h-7 rounded-full text-xs font-medium', DAY_STATUS_COLORS[status as keyof typeof DAY_STATUS_COLORS])}>
-                            {status === 'WEEKEND' ? '—' : status === 'NONE' ? '?' : status[0]}
+                            {status === 'WEEKEND' ? '—' : status === 'NONE' ? '?' : (status as string)[0]}
                           </span>
                         </td>
                       )
@@ -583,7 +583,7 @@ function StudentAttendanceView() {
   const counts = useMemo(() => {
     const c = { PRESENT: 0, ABSENT: 0, LATE: 0, EXCUSED: 0, total: 0 }
     records.forEach((r) => {
-      c[r.status]++
+      c[r.status as keyof typeof c]++
       c.total++
     })
     return c
