@@ -1,0 +1,59 @@
+{
+  "school": {
+    "name": "Demo International School",
+    "code": "DIS001",
+    "slug": "demo-international-school",
+    "address": "123, Education Street, Knowledge Nagar",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "postalCode": "500001",
+    "phone": "+91-9876543210",
+    "email": "admin@demo-school.edu.in",
+    "website": "https://demo-school.edu.in",
+    "principalName": "Dr. Demo Principal",
+    "establishedYear": 2010,
+    "board": "CBSE",
+    "schoolType": "PRIVATE"
+  },
+  "branding": {
+    "primaryColor": "#2563EB",
+    "secondaryColor": "#0EA5E9",
+    "tagline": "Excellence in Education"
+  },
+  "academic": {
+    "currentYear": "2026-27",
+    "startDate": "2026-04-01",
+    "endDate": "2027-03-31",
+    "classes": [
+      "Nursery",
+      "LKG",
+      "UKG",
+      "Grade 1",
+      "Grade 2",
+      "Grade 3",
+      "Grade 4",
+      "Grade 5",
+      "Grade 6",
+      "Grade 7",
+      "Grade 8",
+      "Grade 9",
+      "Grade 10"
+    ],
+    "sectionsPerClass": ["A", "B"],
+    "subjects": [
+      { "name": "Mathematics", "code": "MATH", "type": "CORE" },
+      { "name": "Science", "code": "SCI", "type": "CORE" },
+      { "name": "English", "code": "ENG", "type": "LANGUAGE" },
+      { "name": "Hindi", "code": "HIN", "type": "LANGUAGE" },
+      { "name": "Social Studies", "code": "SST", "type": "CORE" },
+      { "name": "Computer Science", "code": "CS", "type": "CORE" },
+      { "name": "Physical Education", "code": "PE", "type": "ACTIVITY" },
+      { "name": "Art & Craft", "code": "ART", "type": "CO_CURRICULAR" }
+    ]
+  },
+  "admin": {
+    "fullName": "School Administrator",
+    "email": "schooladmin@demo-school.edu.in",
+    "phone": "+91-9876543211"
+  }
+}
