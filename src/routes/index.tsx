@@ -132,6 +132,8 @@ const LazySchoolDetail = React.lazy(
   () => import('@/pages/super-admin/SchoolDetail')
 )
 const LazyUsersList = React.lazy(() => import('@/pages/super-admin/UsersList'))
+const LazyAuditLogsPage = React.lazy(() => import('@/pages/super-admin/AuditLogsPage'))
+const LazySuperAdminSettings = React.lazy(() => import('@/pages/super-admin/SuperAdminSettings'))
 
 // ─── Route guards ─────────────────────────────────────────────────────────────
 
@@ -313,6 +315,14 @@ export const router = createBrowserRouter([
               {
                 path: '/super-admin/users',
                 element: <S C={LazyUsersList} />,
+              },
+              {
+                path: '/super-admin/audit-logs',
+                element: <S C={LazyAuditLogsPage} />,
+              },
+              {
+                path: '/super-admin/settings',
+                element: <S C={LazySuperAdminSettings} />,
               },
             ],
           },

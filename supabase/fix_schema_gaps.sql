@@ -182,6 +182,27 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+-- ── audit_logs table ─────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  school_id UUID REFERENCES schools(id),
+  user_id UUID REFERENCES auth.users(id),
+  action TEXT NOT NULL,
+  entity_type TEXT NOT NULL,
+  entity_id UUID,
+  old_values JSONB,
+  new_values JSONB,
+  ip_address TEXT,
+  user_agent TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
+CREATE POLICY IF NOT EXISTS "super_admin_all" ON audit_logs USING (is_super_admin());
+CREATE POLICY IF NOT EXISTS "school_read" ON audit_logs FOR SELECT
+  USING (school_id = get_user_school_id());
+CREATE INDEX IF NOT EXISTS audit_logs_school_id_idx ON audit_logs(school_id);
+CREATE INDEX IF NOT EXISTS audit_logs_created_at_idx ON audit_logs(created_at DESC);
+
 -- ── index for portal user lookups ────────────────────────────
 CREATE INDEX IF NOT EXISTS students_user_id_idx ON students(user_id);
 CREATE INDEX IF NOT EXISTS teachers_user_id_idx ON teachers(user_id);
