@@ -2,6 +2,7 @@
 -- SchoolOS: Fix Schema Gaps
 -- Run this in Supabase SQL Editor
 -- Adds missing columns + tables the frontend code expects
+-- Safe to re-run: all DDL uses IF NOT EXISTS / IF EXISTS
 -- ============================================================
 
 -- ── schools: extra metadata columns ──────────────────────────
@@ -76,7 +77,8 @@ CREATE TABLE IF NOT EXISTS teacher_assignments (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 ALTER TABLE teacher_assignments ENABLE ROW LEVEL SECURITY;
-CREATE POLICY IF NOT EXISTS "school_isolation" ON teacher_assignments
+DROP POLICY IF EXISTS "school_isolation" ON teacher_assignments;
+CREATE POLICY "school_isolation" ON teacher_assignments
   USING (school_id = get_user_school_id() OR is_super_admin());
 
 -- ── inventory_transactions table ──────────────────────────────
@@ -91,7 +93,8 @@ CREATE TABLE IF NOT EXISTS inventory_transactions (
   transacted_at TIMESTAMPTZ DEFAULT now()
 );
 ALTER TABLE inventory_transactions ENABLE ROW LEVEL SECURITY;
-CREATE POLICY IF NOT EXISTS "school_isolation" ON inventory_transactions
+DROP POLICY IF EXISTS "school_isolation" ON inventory_transactions;
+CREATE POLICY "school_isolation" ON inventory_transactions
   USING (school_id = get_user_school_id() OR is_super_admin());
 
 -- ── documents table ───────────────────────────────────────────
@@ -107,7 +110,8 @@ CREATE TABLE IF NOT EXISTS documents (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 ALTER TABLE documents ENABLE ROW LEVEL SECURITY;
-CREATE POLICY IF NOT EXISTS "school_isolation" ON documents
+DROP POLICY IF EXISTS "school_isolation" ON documents;
+CREATE POLICY "school_isolation" ON documents
   USING (school_id = get_user_school_id() OR is_super_admin());
 
 -- ── school_domains table ──────────────────────────────────────
@@ -118,7 +122,8 @@ CREATE TABLE IF NOT EXISTS school_domains (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 ALTER TABLE school_domains ENABLE ROW LEVEL SECURITY;
-CREATE POLICY IF NOT EXISTS "public_read" ON school_domains FOR SELECT USING (true);
+DROP POLICY IF EXISTS "public_read" ON school_domains;
+CREATE POLICY "public_read" ON school_domains FOR SELECT USING (true);
 
 -- ── admissions/applications table ────────────────────────────
 CREATE TABLE IF NOT EXISTS admissions (
@@ -135,24 +140,49 @@ CREATE TABLE IF NOT EXISTS admissions (
   parent_phone TEXT,
   parent_email TEXT,
   address TEXT,
-  status TEXT NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING','REVIEW','ACCEPTED','REJECTED','ENROLLED')),
+  status TEXT NOT NULL DEFAULT 'PENDING'
+    CHECK (status IN ('PENDING','REVIEW','ACCEPTED','REJECTED','ENROLLED')),
   notes TEXT,
   applied_at TIMESTAMPTZ DEFAULT now(),
   created_at TIMESTAMPTZ DEFAULT now()
 );
 ALTER TABLE admissions ENABLE ROW LEVEL SECURITY;
-CREATE POLICY IF NOT EXISTS "school_isolation" ON admissions
+DROP POLICY IF EXISTS "school_isolation" ON admissions;
+CREATE POLICY "school_isolation" ON admissions
   USING (school_id = get_user_school_id() OR is_super_admin());
 
--- ── announcements: published boolean ─────────────────────────
+-- ── announcements: published + audience columns ───────────────
 ALTER TABLE announcements
   ADD COLUMN IF NOT EXISTS published BOOLEAN DEFAULT false,
   ADD COLUMN IF NOT EXISTS audience TEXT DEFAULT 'ALL',
   ADD COLUMN IF NOT EXISTS publish_date TIMESTAMPTZ,
   ADD COLUMN IF NOT EXISTS expiry_date TIMESTAMPTZ;
 
--- Set existing rows to published
+-- Mark existing announcements as published
 UPDATE announcements SET published = true WHERE published IS NULL;
+
+-- ── audit_logs table ─────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS audit_logs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  school_id UUID REFERENCES schools(id),
+  user_id UUID REFERENCES auth.users(id),
+  action TEXT NOT NULL,
+  entity_type TEXT NOT NULL,
+  entity_id UUID,
+  old_values JSONB,
+  new_values JSONB,
+  ip_address TEXT,
+  user_agent TEXT,
+  created_at TIMESTAMPTZ DEFAULT now()
+);
+ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "super_admin_all" ON audit_logs;
+CREATE POLICY "super_admin_all" ON audit_logs USING (is_super_admin());
+DROP POLICY IF EXISTS "school_read" ON audit_logs;
+CREATE POLICY "school_read" ON audit_logs FOR SELECT
+  USING (school_id = get_user_school_id());
+CREATE INDEX IF NOT EXISTS audit_logs_school_id_idx ON audit_logs(school_id);
+CREATE INDEX IF NOT EXISTS audit_logs_created_at_idx ON audit_logs(created_at DESC);
 
 -- ── unique constraints for upserts ───────────────────────────
 DO $$ BEGIN
@@ -182,38 +212,17 @@ DO $$ BEGIN
   END IF;
 END $$;
 
--- ── audit_logs table ─────────────────────────────────────────
-CREATE TABLE IF NOT EXISTS audit_logs (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  school_id UUID REFERENCES schools(id),
-  user_id UUID REFERENCES auth.users(id),
-  action TEXT NOT NULL,
-  entity_type TEXT NOT NULL,
-  entity_id UUID,
-  old_values JSONB,
-  new_values JSONB,
-  ip_address TEXT,
-  user_agent TEXT,
-  created_at TIMESTAMPTZ DEFAULT now()
-);
-ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
-CREATE POLICY IF NOT EXISTS "super_admin_all" ON audit_logs USING (is_super_admin());
-CREATE POLICY IF NOT EXISTS "school_read" ON audit_logs FOR SELECT
-  USING (school_id = get_user_school_id());
-CREATE INDEX IF NOT EXISTS audit_logs_school_id_idx ON audit_logs(school_id);
-CREATE INDEX IF NOT EXISTS audit_logs_created_at_idx ON audit_logs(created_at DESC);
-
--- ── index for portal user lookups ────────────────────────────
+-- ── indexes for portal user lookups ──────────────────────────
 CREATE INDEX IF NOT EXISTS students_user_id_idx ON students(user_id);
 CREATE INDEX IF NOT EXISTS teachers_user_id_idx ON teachers(user_id);
 CREATE INDEX IF NOT EXISTS parents_user_id_idx ON parents(user_id);
 
--- Update existing demo student to link auth user
+-- ── Demo data: link auth user to demo student ─────────────────
 UPDATE students
 SET user_id = '20bb06c9-90d0-497c-a81b-e263f3917cd6'
 WHERE id = 'aaaaaaaa-0000-0000-0000-000000000051';
 
--- Update demo school with code
+-- ── Demo school: add missing metadata ────────────────────────
 UPDATE schools
 SET code = 'DEMO01', principal_name = 'Dr. A. Kumar', board = 'CBSE',
     school_type = 'Secondary', established_year = 2005
