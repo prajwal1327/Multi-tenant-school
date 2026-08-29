@@ -93,7 +93,7 @@ export const ATTENDANCE_STATUS_LABELS: Record<string, string> = {
   PRESENT: 'Present',
   ABSENT: 'Absent',
   LATE: 'Late',
-  EXCUSED: 'Excused',
+  HOLIDAY: 'Holiday',
 }
 
 // Fee frequency labels

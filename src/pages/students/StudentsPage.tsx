@@ -129,7 +129,6 @@ function StudentFormDialog({ open, onOpenChange, editStudent, schoolId, academic
         .from('classes')
         .select('id, name')
         .eq('school_id', schoolId)
-        .eq('academic_year_id', academicYearId)
         .order('display_order')
       if (error) throw error
       return data ?? []
@@ -443,7 +442,6 @@ export default function StudentsPage() {
         .from('classes')
         .select('id, name')
         .eq('school_id', schoolId)
-        .eq('academic_year_id', academicYearId)
         .order('display_order')
       if (error) throw error
       return data ?? []

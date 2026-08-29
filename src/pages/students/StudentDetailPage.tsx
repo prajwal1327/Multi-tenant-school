@@ -85,7 +85,7 @@ function AttendanceCalendar({ studentId, schoolId }: { studentId: string; school
     PRESENT: 'bg-green-100 text-green-800 font-medium',
     ABSENT: 'bg-red-100 text-red-800 font-medium',
     LATE: 'bg-yellow-100 text-yellow-800 font-medium',
-    EXCUSED: 'bg-blue-100 text-blue-800 font-medium',
+    HOLIDAY: 'bg-blue-100 text-blue-800 font-medium',
   }
 
   return (
@@ -147,7 +147,7 @@ function AttendanceCalendar({ studentId, schoolId }: { studentId: string; school
             </div>
           )}
           <div className="mt-3 flex flex-wrap gap-3 text-xs">
-            {Object.entries({ PRESENT: 'green', ABSENT: 'red', LATE: 'yellow', EXCUSED: 'blue' }).map(([status, color]) => (
+            {Object.entries({ PRESENT: 'green', ABSENT: 'red', LATE: 'yellow', HOLIDAY: 'blue' }).map(([status, color]) => (
               <div key={status} className="flex items-center gap-1">
                 <div className={`h-3 w-3 rounded-sm bg-${color}-100`} />
                 <span className="text-muted-foreground capitalize">{status.toLowerCase()}</span>

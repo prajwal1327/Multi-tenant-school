@@ -105,7 +105,6 @@ function ClassesTab({ schoolId, academicYearId }: { schoolId: string; academicYe
         .from('classes')
         .select('id, name, display_order')
         .eq('school_id', schoolId)
-        .eq('academic_year_id', academicYearId)
         .order('display_order')
       if (error) throw error
       return data ?? []
@@ -176,11 +175,11 @@ function ClassesTab({ schoolId, academicYearId }: { schoolId: string; academicYe
           .from('classes')
           .update({ name: values.name, display_order: values.display_order })
           .eq('id', editClass.id)
+          .eq('school_id', schoolId!)
         if (error) throw error
       } else {
         const { error } = await supabase.from('classes').insert({
           school_id: schoolId,
-          academic_year_id: academicYearId,
           name: values.name,
           display_order: values.display_order,
         })
@@ -199,7 +198,7 @@ function ClassesTab({ schoolId, academicYearId }: { schoolId: string; academicYe
 
   const deleteMutation = useMutation({
     mutationFn: async (classId: string) => {
-      const { error } = await supabase.from('classes').delete().eq('id', classId)
+      const { error } = await supabase.from('classes').delete().eq('id', classId).eq('school_id', schoolId!)
       if (error) throw error
     },
     onSuccess: () => {
@@ -406,6 +405,7 @@ function SectionsTab({ schoolId, academicYearId }: { schoolId: string; academicY
           .from('sections')
           .update({ name: values.name, capacity: values.capacity ?? null })
           .eq('id', editSection.id)
+          .eq('school_id', schoolId!)
         if (error) throw error
       } else {
         const { error } = await supabase.from('sections').insert({
@@ -429,7 +429,7 @@ function SectionsTab({ schoolId, academicYearId }: { schoolId: string; academicY
 
   const deleteMutation = useMutation({
     mutationFn: async (sectionId: string) => {
-      const { error } = await supabase.from('sections').delete().eq('id', sectionId)
+      const { error } = await supabase.from('sections').delete().eq('id', sectionId).eq('school_id', schoolId!)
       if (error) throw error
     },
     onSuccess: () => {
@@ -638,6 +638,7 @@ function SubjectsTab({ schoolId }: { schoolId: string }) {
             description: values.description || null,
           })
           .eq('id', editSubject.id)
+          .eq('school_id', schoolId!)
         if (error) throw error
       } else {
         const { error } = await supabase.from('subjects').insert({
@@ -662,7 +663,7 @@ function SubjectsTab({ schoolId }: { schoolId: string }) {
 
   const deleteMutation = useMutation({
     mutationFn: async (subjectId: string) => {
-      const { error } = await supabase.from('subjects').delete().eq('id', subjectId)
+      const { error } = await supabase.from('subjects').delete().eq('id', subjectId).eq('school_id', schoolId!)
       if (error) throw error
     },
     onSuccess: () => {

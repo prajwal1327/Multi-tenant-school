@@ -28,14 +28,14 @@ const STATUS_CONFIG: Record<AttendanceStatus, { label: string; color: string; bg
   PRESENT: { label: 'Present', color: 'text-green-700', bg: 'bg-green-100 hover:bg-green-200' },
   ABSENT: { label: 'Absent', color: 'text-red-700', bg: 'bg-red-100 hover:bg-red-200' },
   LATE: { label: 'Late', color: 'text-yellow-700', bg: 'bg-yellow-100 hover:bg-yellow-200' },
-  EXCUSED: { label: 'Excused', color: 'text-blue-700', bg: 'bg-blue-100 hover:bg-blue-200' },
+  HOLIDAY: { label: 'Holiday', color: 'text-blue-700', bg: 'bg-blue-100 hover:bg-blue-200' },
 }
 
 const DAY_STATUS_COLORS: Record<AttendanceStatus | 'WEEKEND' | 'NONE', string> = {
   PRESENT: 'bg-green-500 text-white',
   ABSENT: 'bg-red-500 text-white',
   LATE: 'bg-yellow-400 text-white',
-  EXCUSED: 'bg-blue-400 text-white',
+  HOLIDAY: 'bg-blue-400 text-white',
   WEEKEND: 'bg-gray-100 text-gray-400',
   NONE: 'bg-gray-50 text-gray-300',
 }
@@ -52,7 +52,6 @@ function useClasses(schoolId: string | null | undefined, academicYearId: string 
         .from('classes')
         .select('id, name, display_order')
         .eq('school_id', schoolId!)
-        .eq('academic_year_id', academicYearId!)
         .order('display_order')
       if (error) throw error
       return data ?? []
@@ -176,7 +175,7 @@ function MarkAttendanceView() {
   }
 
   const counts = useMemo(() => {
-    const c = { PRESENT: 0, ABSENT: 0, LATE: 0, EXCUSED: 0 }
+    const c = { PRESENT: 0, ABSENT: 0, LATE: 0, HOLIDAY: 0 }
     Object.values(statusMap).forEach((s) => { c[s] = (c[s] ?? 0) + 1 })
     return c
   }, [statusMap])
@@ -237,7 +236,7 @@ function MarkAttendanceView() {
           {/* Summary + Mark All */}
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex gap-3 flex-wrap">
-              {(['PRESENT', 'ABSENT', 'LATE', 'EXCUSED'] as AttendanceStatus[]).map((s) => (
+              {(['PRESENT', 'ABSENT', 'LATE', 'HOLIDAY'] as AttendanceStatus[]).map((s) => (
                 <span key={s} className={cn('text-sm font-medium px-2 py-1 rounded', STATUS_CONFIG[s].bg, STATUS_CONFIG[s].color)}>
                   {STATUS_CONFIG[s].label}: {counts[s]}
                 </span>
@@ -278,7 +277,7 @@ function MarkAttendanceView() {
                       <p className="text-xs text-muted-foreground">Roll: {enrollment.roll_number ?? '—'}</p>
                     </div>
                     <div className="flex gap-1 flex-wrap justify-end">
-                      {(['PRESENT', 'ABSENT', 'LATE', 'EXCUSED'] as AttendanceStatus[]).map((s) => (
+                      {(['PRESENT', 'ABSENT', 'LATE', 'HOLIDAY'] as AttendanceStatus[]).map((s) => (
                         <button
                           key={s}
                           onClick={() => setStudentStatus(enrollment.student_id, s)}
@@ -397,7 +396,7 @@ function ViewAttendanceGrid() {
               {students.map((enrollment) => {
                 const student = Array.isArray(enrollment.students) ? enrollment.students[0] : enrollment.students
                 const studentMap = attendanceMap[enrollment.student_id] ?? {}
-                const counts = { PRESENT: 0, ABSENT: 0, LATE: 0, EXCUSED: 0 }
+                const counts = { PRESENT: 0, ABSENT: 0, LATE: 0, HOLIDAY: 0 }
                 let workingDays = 0
                 dates.forEach((d) => {
                   if (!isWeekend(d)) {
@@ -429,7 +428,7 @@ function ViewAttendanceGrid() {
                     <td className="px-3 py-2 text-center text-green-700 font-medium">{counts.PRESENT}</td>
                     <td className="px-3 py-2 text-center text-red-600 font-medium">{counts.ABSENT}</td>
                     <td className="px-3 py-2 text-center text-yellow-600 font-medium">{counts.LATE}</td>
-                    <td className="px-3 py-2 text-center text-blue-600 font-medium">{counts.EXCUSED}</td>
+                    <td className="px-3 py-2 text-center text-blue-600 font-medium">{counts.HOLIDAY}</td>
                     <td className={cn('px-3 py-2 text-center font-semibold', pct >= 75 ? 'text-green-600' : 'text-red-600')}>{pct}%</td>
                   </tr>
                 )
@@ -464,11 +463,11 @@ function AdminSummaryView() {
         .eq('attendance_date', TODAY)
         .eq('academic_year_id', academicYear!.id)
       if (error) throw error
-      const counts = { PRESENT: 0, ABSENT: 0, LATE: 0, EXCUSED: 0 }
+      const counts = { PRESENT: 0, ABSENT: 0, LATE: 0, HOLIDAY: 0 }
       const classMap: Record<string, typeof counts> = {};
       (data ?? []).forEach((r) => {
         counts[r.status as unknown as AttendanceStatus]++
-        if (!classMap[r.class_id]) classMap[r.class_id] = { PRESENT: 0, ABSENT: 0, LATE: 0, EXCUSED: 0 }
+        if (!classMap[r.class_id]) classMap[r.class_id] = { PRESENT: 0, ABSENT: 0, LATE: 0, HOLIDAY: 0 }
         classMap[r.class_id][r.status as unknown as AttendanceStatus]++
       })
       return { counts, classMap, total: (data ?? []).length }
@@ -481,8 +480,8 @@ function AdminSummaryView() {
   const chartData = useMemo(() => {
     if (!todayStats || !classes.length) return []
     return classes.map((c) => {
-      const s = todayStats.classMap[c.id] ?? { PRESENT: 0, ABSENT: 0, LATE: 0, EXCUSED: 0 }
-      return { name: c.name, Present: s.PRESENT, Absent: s.ABSENT, Late: s.LATE, Excused: s.EXCUSED }
+      const s = todayStats.classMap[c.id] ?? { PRESENT: 0, ABSENT: 0, LATE: 0, HOLIDAY: 0 }
+      return { name: c.name, Present: s.PRESENT, Absent: s.ABSENT, Late: s.LATE, Holiday: s.HOLIDAY }
     }).filter((d) => d.Present + d.Absent + d.Late + d.Excused > 0)
   }, [todayStats, classes])
 
@@ -553,8 +552,8 @@ function StudentAttendanceView() {
         .from('students')
         .select('id')
         .eq('school_id', schoolId!)
-        .limit(1)
-        .single()
+        .eq('user_id', profile!.id)
+        .maybeSingle()
       return data
     },
     enabled: !!schoolId && !!profile?.id,
@@ -581,7 +580,7 @@ function StudentAttendanceView() {
   }, [monthStart, monthEnd])
 
   const counts = useMemo(() => {
-    const c = { PRESENT: 0, ABSENT: 0, LATE: 0, EXCUSED: 0, total: 0 }
+    const c = { PRESENT: 0, ABSENT: 0, LATE: 0, HOLIDAY: 0, total: 0 }
     records.forEach((r) => {
       c[r.status as keyof typeof c]++
       c.total++
@@ -645,7 +644,7 @@ function StudentAttendanceView() {
               { status: 'PRESENT', label: 'Present' },
               { status: 'ABSENT', label: 'Absent' },
               { status: 'LATE', label: 'Late' },
-              { status: 'EXCUSED', label: 'Excused' },
+              { status: 'HOLIDAY', label: 'Excused' },
               { status: 'WEEKEND', label: 'Weekend' },
             ].map(({ status, label }) => (
               <div key={status} className="flex items-center gap-1.5">

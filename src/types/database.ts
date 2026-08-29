@@ -10,7 +10,7 @@ export type UserRole =
   | 'STUDENT'
   | 'PARENT'
 
-export type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'EXCUSED'
+export type AttendanceStatus = 'PRESENT' | 'ABSENT' | 'LATE' | 'HOLIDAY'
 export type FeeStatus = 'PAID' | 'PENDING' | 'PARTIAL' | 'OVERDUE' | 'WAIVED'
 export type AdmissionStatus = 'APPLIED' | 'UNDER_REVIEW' | 'APPROVED' | 'REJECTED' | 'WAITLISTED' | 'ENROLLED'
 export type SchoolStatus = 'ACTIVE' | 'INACTIVE' | 'SUSPENDED'

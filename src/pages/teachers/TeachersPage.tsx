@@ -295,6 +295,7 @@ export default function TeachersPage() {
         .from('teachers')
         .update({ status: 'INACTIVE' })
         .eq('id', teacherId)
+        .eq('school_id', schoolId!)
       if (error) throw error
     },
     onSuccess: () => {

@@ -511,7 +511,7 @@ function AttendanceReport({
   const { data: classes = [] } = useQuery({
     queryKey: ['classes', schoolId, academicYearId],
     queryFn: async () => {
-      const { data, error } = await supabase.from('classes').select('id, name').eq('school_id', schoolId).eq('academic_year_id', academicYearId).order('display_order')
+      const { data, error } = await supabase.from('classes').select('id, name').eq('school_id', schoolId).order('display_order')
       if (error) throw error
       return data
     },
@@ -560,7 +560,7 @@ function AttendanceReport({
       if (row.status === 'PRESENT') map[sid].present++
       else if (row.status === 'ABSENT') map[sid].absent++
       else if (row.status === 'LATE') map[sid].late++
-      else if (row.status === 'EXCUSED') map[sid].excused++
+      else if (row.status === 'HOLIDAY') map[sid].excused++
     }
     return Object.values(map).sort((a, b) => a.name.localeCompare(b.name))
   })()

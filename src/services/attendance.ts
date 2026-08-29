@@ -37,7 +37,7 @@ export async function upsertAttendance(records: AttendanceRecord[]) {
   const { data, error } = await supabase
     .from('attendance')
     .upsert(records, {
-      onConflict: 'school_id,student_id,attendance_date',
+      onConflict: 'school_id,student_id,class_id,section_id,attendance_date',
     })
   if (error) throw error
   return data

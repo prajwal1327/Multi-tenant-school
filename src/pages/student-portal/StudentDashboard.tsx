@@ -59,19 +59,37 @@ export default function StudentDashboard() {
   const { data: currentAY } = useCurrentAcademicYear()
   const now = new Date()
 
+  // ── resolve current student record via auth user_id ────────────────────────
+  const { data: studentRecord } = useQuery({
+    queryKey: ['my-student-record', profile?.id, schoolId],
+    queryFn: async () => {
+      if (!profile?.id || !schoolId) return null
+      const { data } = await supabase
+        .from('students')
+        .select('id')
+        .eq('user_id', profile.id)
+        .eq('school_id', schoolId)
+        .maybeSingle()
+      return data ?? null
+    },
+    enabled: !!profile?.id && !!schoolId,
+  })
+  const myStudentId = studentRecord?.id ?? null
+
   // ── enrollment ──────────────────────────────────────────────────────────────
   const { data: enrollment, isLoading: enrollLoading } = useQuery({
-    queryKey: ['student-enrollment-portal', profile?.id, currentAY?.id],
+    queryKey: ['student-enrollment-portal', myStudentId, currentAY?.id],
     queryFn: async () => {
-      if (!profile?.id || !currentAY?.id) return null
+      if (!myStudentId || !currentAY?.id) return null
       const { data, error } = await supabase
         .from('student_enrollments')
         .select(`
-          roll_number,
+          roll_number, class_id, section_id,
           classes(name),
           sections(name),
           students(first_name, last_name, admission_number)
         `)
+        .eq('student_id', myStudentId)
         .eq('academic_year_id', currentAY.id)
         .order('enrollment_date', { ascending: false })
         .limit(1)
@@ -79,7 +97,7 @@ export default function StudentDashboard() {
       if (error) return null
       return data
     },
-    enabled: !!profile?.id && !!currentAY?.id,
+    enabled: !!myStudentId && !!currentAY?.id,
   })
 
   // ── this month attendance ───────────────────────────────────────────────────
@@ -87,31 +105,21 @@ export default function StudentDashboard() {
   const monthEnd = format(endOfMonth(now), 'yyyy-MM-dd')
 
   const { data: attData } = useQuery({
-    queryKey: ['student-attendance-portal', profile?.id, monthStart, monthEnd, currentAY?.id],
+    queryKey: ['student-attendance-portal', myStudentId, monthStart, monthEnd, currentAY?.id],
     queryFn: async () => {
-      if (!profile?.id || !currentAY?.id || !schoolId) return null
-      // find student by user_id
-      const { data: studentLink } = await supabase
-        .from('student_enrollments')
-        .select('student_id')
-        .eq('academic_year_id', currentAY.id)
-        .limit(1)
-        .maybeSingle()
-
-      if (!studentLink?.student_id) return null
-
+      if (!myStudentId || !currentAY?.id || !schoolId) return null
       const { data, error } = await supabase
         .from('attendance')
         .select('status')
         .eq('school_id', schoolId)
         .eq('academic_year_id', currentAY.id)
-        .eq('student_id', studentLink.student_id)
+        .eq('student_id', myStudentId)
         .gte('attendance_date', monthStart)
         .lte('attendance_date', monthEnd)
       if (error) return null
       return data
     },
-    enabled: !!profile?.id && !!currentAY?.id && !!schoolId,
+    enabled: !!myStudentId && !!currentAY?.id && !!schoolId,
   })
 
   const attendancePct = useMemo(() => {
@@ -122,17 +130,9 @@ export default function StudentDashboard() {
 
   // ── recent marks ────────────────────────────────────────────────────────────
   const { data: recentMarks = [] } = useQuery({
-    queryKey: ['student-marks-portal', profile?.id, currentAY?.id, schoolId],
+    queryKey: ['student-marks-portal', myStudentId, schoolId],
     queryFn: async () => {
-      if (!profile?.id || !currentAY?.id || !schoolId) return []
-      const { data: studentEnroll } = await supabase
-        .from('student_enrollments')
-        .select('student_id')
-        .eq('academic_year_id', currentAY.id)
-        .limit(1)
-        .maybeSingle()
-      if (!studentEnroll?.student_id) return []
-
+      if (!myStudentId || !schoolId) return []
       const { data, error } = await supabase
         .from('marks')
         .select(`
@@ -144,38 +144,30 @@ export default function StudentDashboard() {
           )
         `)
         .eq('school_id', schoolId)
-        .eq('student_id', studentEnroll.student_id)
+        .eq('student_id', myStudentId)
         .order('created_at', { ascending: false })
         .limit(6)
       if (error) return []
       return data ?? []
     },
-    enabled: !!profile?.id && !!currentAY?.id && !!schoolId,
+    enabled: !!myStudentId && !!schoolId,
   })
 
   // ── pending fees ────────────────────────────────────────────────────────────
   const { data: pendingFees = [] } = useQuery({
-    queryKey: ['student-pending-fees-portal', profile?.id, schoolId],
+    queryKey: ['student-pending-fees-portal', myStudentId, schoolId],
     queryFn: async () => {
-      if (!profile?.id || !schoolId) return []
-      const { data: studentEnroll } = await supabase
-        .from('student_enrollments')
-        .select('student_id')
-        .eq('academic_year_id', currentAY?.id ?? '')
-        .limit(1)
-        .maybeSingle()
-      if (!studentEnroll?.student_id) return []
-
+      if (!myStudentId || !schoolId) return []
       const { data, error } = await supabase
         .from('student_fee_assignments')
         .select('final_amount, status, fee_structures(name, due_date)')
         .eq('school_id', schoolId)
-        .eq('student_id', studentEnroll.student_id)
+        .eq('student_id', myStudentId)
         .in('status', ['PENDING', 'OVERDUE', 'PARTIAL'])
       if (error) return []
       return data ?? []
     },
-    enabled: !!profile?.id && !!schoolId && !!currentAY?.id,
+    enabled: !!myStudentId && !!schoolId,
   })
 
   // ── today's timetable ───────────────────────────────────────────────────────
@@ -189,8 +181,8 @@ export default function StudentDashboard() {
     queryKey: ['student-timetable-today-portal', profile?.id, currentAY?.id, todayDay],
     queryFn: async () => {
       if (!enrollment || !currentAY?.id || !schoolId) return []
-      const classId = (enrollment.classes as unknown as { name: string } | null) ? (enrollment as Record<string, unknown>).class_id : null
-      const sectionId = (enrollment.sections as unknown as { name: string } | null) ? (enrollment as Record<string, unknown>).section_id : null
+      const classId = (enrollment as unknown as { class_id?: string }).class_id ?? null
+      const sectionId = (enrollment as unknown as { section_id?: string }).section_id ?? null
       if (!classId || !sectionId) return []
       const { data, error } = await supabase
         .from('timetables')

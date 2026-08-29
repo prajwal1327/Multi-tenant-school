@@ -70,8 +70,7 @@ function AdminDashboard({ schoolId, academicYearId }: { schoolId: string; academ
         supabase
           .from('classes')
           .select('id', { count: 'exact', head: true })
-          .eq('school_id', schoolId)
-          .eq('academic_year_id', academicYearId),
+          .eq('school_id', schoolId),
         supabase
           .from('attendance')
           .select('id', { count: 'exact', head: true })
@@ -210,7 +209,7 @@ function AdminDashboard({ schoolId, academicYearId }: { schoolId: string; academ
           .from('announcements')
           .select('id, title, audience, created_at')
           .eq('school_id', schoolId)
-          .eq('published', true)
+          .not('published_at', 'is', null)
           .order('created_at', { ascending: false })
           .limit(3),
       ])
@@ -426,7 +425,7 @@ function TeacherDashboard({ schoolId, academicYearId }: { schoolId: string; acad
           .from('announcements')
           .select('id, title, content, created_at, audience')
           .eq('school_id', schoolId)
-          .eq('published', true)
+          .not('published_at', 'is', null)
           .in('audience', ['ALL', 'TEACHERS'])
           .order('created_at', { ascending: false })
           .limit(5),
@@ -520,7 +519,7 @@ function StudentDashboard({ schoolId }: { schoolId: string }) {
         .from('students')
         .select('id')
         .eq('school_id', schoolId)
-        .eq('email', profile!.email)
+        .eq('user_id', profile!.id)
         .maybeSingle()
 
       if (!student) return null
@@ -542,7 +541,7 @@ function StudentDashboard({ schoolId }: { schoolId: string }) {
           .from('announcements')
           .select('id, title, created_at')
           .eq('school_id', schoolId)
-          .eq('published', true)
+          .not('published_at', 'is', null)
           .in('audience', ['ALL', 'STUDENTS'])
           .order('created_at', { ascending: false })
           .limit(5),

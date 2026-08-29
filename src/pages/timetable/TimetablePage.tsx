@@ -166,12 +166,11 @@ function PeriodDialog({
         .from('classes')
         .select('id, name')
         .eq('school_id', schoolId)
-        .eq('academic_year_id', academicYearId)
         .order('display_order')
       if (error) throw error
       return data
     },
-    enabled: open && !!schoolId && !!academicYearId,
+    enabled: open && !!schoolId,
   })
 
   const { data: sections = [] } = useQuery({
@@ -562,17 +561,16 @@ export default function TimetablePage() {
   const { data: classes = [] } = useQuery({
     queryKey: ['classes', schoolId, academicYearId],
     queryFn: async () => {
-      if (!schoolId || !academicYearId) return []
+      if (!schoolId) return []
       const { data, error } = await supabase
         .from('classes')
         .select('id, name')
         .eq('school_id', schoolId)
-        .eq('academic_year_id', academicYearId)
         .order('display_order')
       if (error) throw error
       return data
     },
-    enabled: !!schoolId && !!academicYearId && (isAdmin || isTeacher),
+    enabled: !!schoolId && (isAdmin || isTeacher),
   })
 
   // fetch sections for selected class
@@ -607,15 +605,23 @@ export default function TimetablePage() {
     enabled: isTeacher && !!profile?.id,
   })
 
-  // For student: find their enrollment
+  // For student: find their enrollment via students.user_id
   const { data: enrollment } = useQuery({
     queryKey: ['student-enrollment', profile?.id, academicYearId],
     queryFn: async () => {
       if (!profile?.id || !academicYearId || !schoolId) return null
+      const { data: studentRow } = await supabase
+        .from('students')
+        .select('id')
+        .eq('user_id', profile.id)
+        .eq('school_id', schoolId)
+        .maybeSingle()
+      if (!studentRow) return null
       const { data, error } = await supabase
         .from('student_enrollments')
         .select('class_id, section_id')
         .eq('school_id', schoolId)
+        .eq('student_id', studentRow.id)
         .eq('academic_year_id', academicYearId)
         .order('enrollment_date', { ascending: false })
         .limit(1)
@@ -677,7 +683,7 @@ export default function TimetablePage() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from('timetables').delete().eq('id', id)
+      const { error } = await supabase.from('timetables').delete().eq('id', id).eq('school_id', schoolId!)
       if (error) throw error
     },
     onSuccess: () => {

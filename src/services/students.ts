@@ -216,7 +216,7 @@ export async function getStudentAttendanceSummary(
   const present = records.filter((r) => r.status === 'PRESENT').length
   const absent = records.filter((r) => r.status === 'ABSENT').length
   const late = records.filter((r) => r.status === 'LATE').length
-  const excused = records.filter((r) => r.status === 'EXCUSED').length
+  const excused = records.filter((r) => r.status === 'HOLIDAY').length
   const total = records.length
   const percentage = total > 0 ? Math.round(((present + late) / total) * 100) : 0
 

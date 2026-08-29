@@ -63,7 +63,7 @@ function TeacherMarksEntry() {
         .select('id')
         .eq('school_id', schoolId!)
         .eq('user_id', profile!.id)
-        .single()
+        .maybeSingle()
       if (!teacher) return []
       const { data, error } = await supabase
         .from('teacher_assignments')
@@ -294,7 +294,7 @@ function AdminMarksView() {
   const { data: classes = [] } = useQuery({
     queryKey: ['classes', schoolId, academicYear?.id],
     queryFn: async () => {
-      const { data, error } = await supabase.from('classes').select('id, name, display_order').eq('school_id', schoolId!).eq('academic_year_id', academicYear!.id).order('display_order')
+      const { data, error } = await supabase.from('classes').select('id, name, display_order').eq('school_id', schoolId!).order('display_order')
       if (error) throw error
       return data ?? []
     },
@@ -470,8 +470,8 @@ function StudentMarksView() {
         .from('students')
         .select('id, first_name, last_name, admission_number')
         .eq('school_id', schoolId!)
-        .limit(1)
-        .single()
+        .eq('user_id', profile!.id)
+        .maybeSingle()
       return data
     },
     enabled: !!schoolId && !!profile?.id,

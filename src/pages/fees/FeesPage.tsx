@@ -275,6 +275,7 @@ function PaymentDialog({ open, onClose, schoolId, presetStudentId, presetAssignm
   })
 
   const form = useForm<PaymentFormValues>({
+    resolver: zodResolver(paymentSchema),
     defaultValues: {
       fee_assignment_id: presetAssignmentId ?? null,
       amount: 0,
@@ -356,7 +357,7 @@ function PaymentDialog({ open, onClose, schoolId, presetStudentId, presetAssignm
               >
                 <SelectTrigger><SelectValue placeholder="Select fee (optional)" /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">No specific fee</SelectItem>
+                  <SelectItem value="">No specific fee</SelectItem>
                   {assignments.map((a: any) => (
                     <SelectItem key={a.id} value={a.id}>
                       {a.fee_structures?.name} — ₹{a.final_amount} ({a.status})

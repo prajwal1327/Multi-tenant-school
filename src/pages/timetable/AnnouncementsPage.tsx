@@ -355,9 +355,9 @@ export default function AnnouncementsPage() {
         .order('created_at', { ascending: false })
 
       if (role === 'STUDENT') {
-        q = q.in('audience', ['ALL', 'STUDENTS']).eq('published', true)
+        q = q.in('audience', ['ALL', 'STUDENTS']).eq('published', true).lte('publish_date', new Date().toISOString())
       } else if (role === 'PARENT') {
-        q = q.in('audience', ['ALL', 'PARENTS']).eq('published', true)
+        q = q.in('audience', ['ALL', 'PARENTS']).eq('published', true).lte('publish_date', new Date().toISOString())
       } else if (role === 'TEACHER') {
         q = q.in('audience', ['ALL', 'TEACHERS', 'STAFF'])
       }
