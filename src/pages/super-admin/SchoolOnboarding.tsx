@@ -311,7 +311,6 @@ export default function SchoolOnboarding() {
           address: data.address || null,
           city: data.city || null,
           state: data.state || null,
-          country: 'India',
           postal_code: data.postal_code || null,
           phone: data.phone || null,
           email: data.email || null,
@@ -321,6 +320,7 @@ export default function SchoolOnboarding() {
           board: data.board || null,
           school_type: data.school_type || null,
           status: 'ACTIVE',
+          plan: 'FREE',
           settings: {
             primaryColor: data.primary_color,
             secondaryColor: data.secondary_color,
@@ -410,31 +410,16 @@ export default function SchoolOnboarding() {
       const { error: subjectError } = await supabase.from('subjects').insert(subjectInserts)
       if (subjectError) throw new Error(`Subjects creation failed: ${subjectError.message}`)
 
-      // 6. Create admin user via edge function
-      try {
-        await supabase.functions.invoke('create-school-user', {
-          body: {
-            school_id: schoolId,
-            full_name: data.admin_full_name,
-            email: data.admin_email,
-            phone: data.admin_phone || null,
-            role: 'SCHOOL_ADMIN',
-          },
-        })
-      } catch {
-        // Non-fatal: admin invite may fail but school is created
-        toast({
-          title: 'School created',
-          description: 'School was created but admin email invite failed. Please add admin manually.',
-        })
-      }
+      // Step 6 note: Admin user must be created manually in Supabase Auth
+      // (service_role is required to create auth users from frontend — not available here)
 
       toast({
-        title: 'School created successfully!',
-        description: `${data.name} has been onboarded. Admin invite sent to ${data.admin_email}.`,
+        title: '🎉 School created successfully!',
+        description: `${data.name} is ready. Next: go to Supabase Dashboard → Authentication → Users → Add User, email: ${data.admin_email}, then the user will appear in this platform's Users page.`,
+        duration: 12000,
       })
 
-      navigate('/super-admin/schools')
+      navigate(`/super-admin/schools`)
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'An unexpected error occurred.'
       setSubmitError(msg)

@@ -7,6 +7,8 @@
 -- ── schools: extra metadata columns ──────────────────────────
 ALTER TABLE schools
   ADD COLUMN IF NOT EXISTS code TEXT,
+  ADD COLUMN IF NOT EXISTS slug TEXT,
+  ADD COLUMN IF NOT EXISTS country TEXT DEFAULT 'India',
   ADD COLUMN IF NOT EXISTS logo_url TEXT,
   ADD COLUMN IF NOT EXISTS principal_name TEXT,
   ADD COLUMN IF NOT EXISTS board TEXT,
@@ -15,6 +17,14 @@ ALTER TABLE schools
   ADD COLUMN IF NOT EXISTS website TEXT,
   ADD COLUMN IF NOT EXISTS postal_code TEXT,
   ADD COLUMN IF NOT EXISTS settings JSONB DEFAULT '{}'::jsonb;
+
+-- Drop the school_type check constraint (we use free-text, not enum)
+ALTER TABLE schools DROP CONSTRAINT IF EXISTS schools_school_type_check;
+ALTER TABLE schools DROP CONSTRAINT IF EXISTS schools_plan_check;
+
+-- ── academic_years: status column ─────────────────────────────
+ALTER TABLE academic_years
+  ADD COLUMN IF NOT EXISTS status TEXT DEFAULT 'ACTIVE';
 
 -- ── profiles: phone number ────────────────────────────────────
 ALTER TABLE profiles

@@ -157,7 +157,7 @@ export default function LoginPage() {
         return
       }
 
-      setProfile(profile)
+      setProfile({ ...profile, role: (profile.role as string).toUpperCase() as typeof profile.role })
 
       // Fetch school if applicable
       if (profile.school_id) {

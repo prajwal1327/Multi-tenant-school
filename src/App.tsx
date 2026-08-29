@@ -35,7 +35,7 @@ export default function App() {
           .eq('id', session.user.id)
           .single()
 
-        setProfile(profile)
+        setProfile(profile ? { ...profile, role: (profile.role as string).toUpperCase() as typeof profile.role } : null)
 
         // Fetch school if profile has school_id
         if (profile?.school_id) {
